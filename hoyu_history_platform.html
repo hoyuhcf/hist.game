@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOYU History Hub｜歷史互動遊戲學習平台（雙遊戲整合版）</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #ffffff; --navy: #1e293b; --primary: #2563eb;
+    --gold: #d97706; --gold-bg: #fffbeb; --green: #15803d; --red: #b91c1c;
+    --amber: #b45309; --border: #e2e8f0; --text: #0f172a; --muted: #64748b;
+  }
+  * { box-sizing: border-box; font-family: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.56; padding-bottom: 50px; }
+
+  header {
+    position: sticky; top: 0; z-index: 100; background: var(--navy); color: #fff;
+    padding: 11px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  }
+  .brand { font-size: 1.18rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .coin-pill {
+    background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff;
+    padding: 5px 13px; border-radius: 20px; font-weight: 800; font-size: 0.9rem;
+  }
+  .nav-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  button {
+    cursor: pointer; border: none; border-radius: 8px; padding: 9px 14px;
+    font-size: 0.91rem; font-weight: 700; transition: 0.15s;
+  }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-gold:hover:not(:disabled) { background: #b45309; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-undo { background: #eab308; color: #1f2937; font-weight: 800; }
+  .btn-undo:hover:not(:disabled) { background: #ca8a04; color: #fff; }
+  .btn-outline { background: transparent; color: #fff; border: 1px solid #64748b; }
+  .btn-outline-dark { background: #fff; color: var(--navy); border: 1.5px solid #cbd5e1; }
+  .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+
+  .container { max-width: 1080px; margin: 18px auto; padding: 0 16px; }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+  .auth-box { max-width: 480px; margin: 34px auto; }
+
+  input[type="text"], input[type="password"], textarea {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+    font-size: 0.94rem; margin-top: 4px; margin-bottom: 10px; background: #fff;
+  }
+  textarea { min-height: 82px; resize: vertical; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn { background: #e2e8f0; color: var(--navy); }
+  .tab-btn.active { background: var(--navy); color: #fff; }
+
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 16px; }
+  .game-card {
+    background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between; transition: 0.16s;
+  }
+  .game-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.07); }
+  .game-card.locked { opacity: 0.7; background: #f8fafc; }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; background: #dbeafe; color: #1e40af; }
+  .tag-gold { background: #fef3c7; color: #92400e; }
+
+  /* 遊戲 #1：石器時代樣式 */
+  .stone-stage { background: #fdfaf5; border: 2px solid #dfd3c3; border-radius: 14px; padding: 20px; }
+  .era-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .era-step { flex: 1; min-width: 115px; text-align: center; padding: 6px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; background: #e7decb; color: #6e5d4f; }
+  .era-step.on { background: #7c4a21; color: #fff; }
+  .era-step.ok { background: #dcfce7; color: #166534; }
+  .opt-btn {
+    display: block; width: 100%; text-align: left; background: #fff; border: 1.5px solid #cbd5e1;
+    border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; color: var(--text); font-weight: 600;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--amber); background: #fffaf2; }
+  .fb { padding: 10px 13px; border-radius: 8px; margin: 8px 0; font-size: 0.9rem; font-weight: 700; }
+  .fb-ok { background: #dcfce7; color: #14532d; }
+  .fb-err { background: #fee2e2; color: #7f1d1d; }
+
+  /* 遊戲 #2：二戰求生專屬深色沉實主題 */
+  .ww2-wrap { background: #1e222a; color: #f4f0e6; border-radius: 14px; padding: 18px; border: 2px solid #475569; }
+  .ww2-hud { background: #f4f0e6; color: #1b2028; border-radius: 10px; padding: 12px 15px; margin-bottom: 14px; border: 2px solid #8a806e; }
+  .ww2-panel { background: #f4f0e6; color: #1b2028; border-radius: 10px; padding: 18px; border: 2px solid #8a806e; }
+  .ww2-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 9px; margin-top: 8px; }
+  .ww2-stat-box { background: #fff; border: 1px solid #d4cbbd; border-radius: 7px; padding: 7px 10px; font-size: 0.84rem; font-weight: 700; }
+  .bar { height: 8px; background: #e5dfd3; border-radius: 4px; margin-top: 5px; overflow: hidden; clear: both; }
+  .fill { height: 100%; transition: width 0.35s ease; }
+  .decree-pill { display: inline-block; background: #991b1b; color: #fff; padding: 2px 7px; border-radius: 4px; margin: 2px 4px 2px 0; font-size: 0.76rem; }
+  .select-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+  .sel-card { background: #fff; border: 2px solid #bfb5a4; border-radius: 9px; padding: 13px; cursor: pointer; transition: 0.15s; }
+  .sel-card:hover { border-color: var(--amber); }
+  .sel-card.active { border-color: var(--amber); background: #fffcf5; box-shadow: 0 0 0 2px rgba(180,83,9,0.25); }
+
+  /* 放大後果數值看板 */
+  .impact-board { background: #111827; color: #f8fafc; border-radius: 11px; padding: 16px; margin-top: 12px; border: 2px solid #475569; }
+  .impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin: 12px 0; }
+  .impact-tile { border-radius: 9px; padding: 10px; text-align: center; border: 2px solid #334155; background: #0f172a; }
+  .impact-tile.bad { border-color: #ef4444; background: rgba(185,28,28,0.24); }
+  .impact-tile.good { border-color: #22c55e; background: rgba(21,128,61,0.24); }
+  .impact-delta { font-size: 1.85rem; font-weight: 900; margin: 3px 0; }
+  .d-bad { color: #fca5a5; } .d-good { color: #86efac; } .d-neu { color: #cbd5e1; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; color: var(--text); }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; font-size: 0.86rem; }
+  th { background: #f1f5f9; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); z-index: 999;
+    display: none; justify-content: center; align-items: center; padding: 15px;
+  }
+  .modal-card { background: #fff; border-radius: 14px; max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 14px 34px rgba(0,0,0,0.45); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🏛️ HOYU 歷史遊戲學習平台 <span style="font-size:0.76rem;background:#334155;padding:3px 8px;border-radius:6px;">雙遊戲整合版</span></div>
+  <div class="nav-btns" id="headerNav"></div>
+</header>
+
+<div class="container" id="appRoot"></div>
+
+<!-- 教師加密驗證彈窗（圓點遮罩輸入，無任何密碼提示） -->
+<div class="modal-overlay" id="adminAuthModal" onclick="if(event.target===this)closeAdminModal()">
+  <div class="modal-card" style="max-width:400px;">
+    <h3 style="margin:0 0 8px 0;">🔒 教師管理後台驗證</h3>
+    <p style="margin:0 0 10px 0;font-size:0.86rem;color:var(--muted);">此區域僅限授權教師進入，請輸入管理密碼：</p>
+    <input type="password" id="adminPwInput" placeholder="請輸入教師密碼" autocomplete="off" onkeydown="if(event.key==='Enter')verifyAdminPw()">
+    <div id="adminAuthErr" class="fb fb-err" style="display:none;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn-outline-dark btn-sm" onclick="closeAdminModal()">取消</button>
+      <button class="btn-primary btn-sm" onclick="verifyAdminPw()">確認登入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 更改教師密碼彈窗 -->
+<div class="modal-overlay" id="changeAdminPwModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-card" style="max-width:400px;">
+    <h3 style="margin:0 0 8px 0;">🔑 更改教師後台密碼</h3>
+    <label style="font-size:0.85rem;font-weight:700;">輸入新教師密碼（至少 6 個字元）</label>
+    <input type="password" id="newAdminPw1" placeholder="輸入新密碼" autocomplete="off">
+    <label style="font-size:0.85rem;font-weight:700;">再次確認新密碼</label>
+    <input type="password" id="newAdminPw2" placeholder="再次輸入新密碼" autocomplete="off">
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn-outline-dark btn-sm" onclick="document.getElementById('changeAdminPwModal').style.display='none'">取消</button>
+      <button class="btn-green btn-sm" onclick="saveNewAdminPw()">儲存新密碼</button>
+    </div>
+  </div>
+</div>
+
+<!-- 二戰遊戲：中途彈出機會題目視窗 -->
+<div class="modal-overlay" id="ww2ChanceModal">
+  <div class="modal-card" id="ww2ChanceBox" style="background:#fcf9f2;border:3px solid var(--amber);"></div>
+</div>
+
+<!-- 二戰遊戲：歷史檔案館彈窗 -->
+<div class="modal-overlay" id="ww2ArchiveModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">📂 二戰納粹大屠殺（Holocaust）成因與政策檔案</h3>
+      <button class="btn-sm btn-outline-dark" onclick="document.getElementById('ww2ArchiveModal').style.display='none'">關閉 ✕</button>
+    </div>
+    <p style="font-size:0.9rem;margin:6px 0;"><strong>四大歷史原因：</strong>① 歐洲歷史反猶太偏見；② 一戰戰敗《凡爾賽條約》與 1929 年經濟大蕭條下把猶太人當作「代罪羔羊」；③ 納粹鼓吹「雅利安人種優越論」；④ 極權專政、戈培爾宣傳洗腦與蓋世太保秘密警察鎮壓。</p>
+    <p style="font-size:0.9rem;margin:6px 0;"><strong>主要反猶政策演進：</strong>1933 抵制商店與革除公職 ➔ 1935《紐倫堡法案》剝奪公民權與禁止通婚 ➔ 1938 財產「雅利安化」、護照紅「J」印與「水晶之夜」拘捕 3 萬人 ➔ 1939–41 封鎖「猶太隔離區（Ghettos）」與強制佩戴「黃色大衛之星」 ➔ 1942 萬湖會議落實「最終解決方案」用火車運往奧斯威辛等滅絕營殺害。</p>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   1. 平台遊戲清單與獎勵商店設定（兩款主力遊戲均已啟用！）
+========================================================================= */
+const GAMES_CONFIG = [
+  {
+    id: "stone_age_s1",
+    grade: "中一歷史",
+    icon: "🪨",
+    title: "《穿越石器時代：從山洞部落到文明大國》",
+    desc: "扮演現代穿越者，帶領原始氏族經歷舊、中、新石器時代及香港沿海挑戰，掌握居住、工具、科技、經濟四大演進並發明文字建立文明大國！",
+    firstBonus: 20,
+    ratioText: "每 10 分 = 1 🪙 ｜ 首通 +20 🪙",
+    status: "active",
+    launchFn: "startStoneGame()"
+  },
+  {
+    id: "ww2_holocaust",
+    grade: "中三／高中歷史",
+    icon: "🕯️",
+    title: "《暗夜微光：1933–1945 二戰猶太人求生記》",
+    desc: "無提示雙難度模擬人生！自選職業與雙線處境，體驗放大數值衝擊、中途突發機會題與無限退回機制，躲避大屠殺迫害並完成和平價值反思。",
+    firstBonus: 25,
+    ratioText: "每 10 分 = 1 🪙 ｜ 首通 +25 🪙（嚴酷難度額外加分）",
+    status: "active",
+    launchFn: "initWW2Setup()"
+  },
+  {
+    id: "french_rev",
+    grade: "中二歷史（預留擴充）",
+    icon: "🗽",
+    title: "《風雲變色：1789 法國大革命抉擇》",
+    desc: "模組化預留插槽：日後可隨時在此陣列加入新課題遊戲，自動接通 HOYU COINS 錢包。",
+    firstBonus: 20,
+    ratioText: "即將上架",
+    status: "active",
+    launchFn: "holocaust_survival_sim"
+  }
+];
+
+const REWARDS_SHOP = [
+  { id: "r1", icon: "🎖️", name: "「遠古文明開拓者」榮譽頭銜", cost: 25, badge: "🎖️開拓者", desc: "點亮個人檔案專屬徽章" },
+  { id: "r2", icon: "🕯️", name: "「和平與人權守護者」榮譽頭銜", cost: 35, badge: "🕯️和平守護者", desc: "紀念完成二戰歷史反思專屬頭銜" },
+  { id: "r3", icon: "⭐", name: "歷史科課堂平時分 +1 分兌換券", cost: 50, badge: "", desc: "產生核銷碼，向老師出示登記加分" },
+  { id: "r4", icon: "🎟️", name: "小測「提示錦囊／免做挑戰題」券", cost: 80, badge: "", desc: "可於指定課堂小測使用一次" },
+  { id: "r5", icon: "🎁", name: "歷史學會實體文具／紀念品換領券", cost: 120, badge: "", desc: "憑專屬兌換碼向歷史科老師換領" }
+];
+
+/* ==================== 2. 密碼雜湊保護與音效系統 ==================== */
+const ADMIN_HASH_KEY = "HOYU_HISTORY_ADMIN_HASH_V1";
+const DEFAULT_ADMIN_HASH = 926352676; // 單向雜湊驗證，無明文密碼
+function computeHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) % 1000000007;
+  return h;
+}
+function getActiveAdminHash() {
+  const s = localStorage.getItem(ADMIN_HASH_KEY);
+  return s ? parseInt(s, 10) : DEFAULT_ADMIN_HASH;
+}
+
+const SFX = {
+  ctx: null, on: true,
+  play(f, dur = 0.14, type = "triangle", delay = 0, endF = null) {
+    if (!this.on) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (endF) o.frequency.exponentialRampToValueAtTime(endF, t + dur);
+      g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  },
+  coin() { this.play(987, 0.1, "sine", 0); this.play(1318, 0.25, "sine", 0.09); },
+  ok() { this.play(440, 0.12); this.play(587, 0.2, "triangle", 0.1); },
+  err() { this.play(160, 0.22, "sawtooth", 0, 95); this.play(120, 0.26, "sawtooth", 0.18, 75); },
+  rewind() { this.play(520, 0.12, "triangle", 0, 260); },
+  alert() { this.play(580, 0.1, "square", 0); this.play(440, 0.15, "square", 0.12); }
+};
+
+/* ==================== 3. 帳號資料庫與 HOYU COINS 結算引擎 ==================== */
+const DB_KEY = "HOYU_HISTORY_HUB_USERS_V1";
+function loadUsers() { return JSON.parse(localStorage.getItem(DB_KEY) || "{}"); }
+function saveUsers(u) { localStorage.setItem(DB_KEY, JSON.stringify(u)); }
+
+let App = { view: "auth", authMode: "login", currentUser: null, isAdminAuthed: false, authMsg: "" };
+
+function awardGameCoins(gameId, rawScore, extraMeta = {}) {
+  const users = loadUsers();
+  const u = users[App.currentUser];
+  if (!u) return null;
+  const gConf = GAMES_CONFIG.find(g => g.id === gameId);
+  if (!u.gameRecords) u.gameRecords = {};
+  if (!u.gameRecords[gameId]) u.gameRecords[gameId] = { plays: 0, bestScore: 0, cleared: false, reflection: "" };
+
+  const rec = u.gameRecords[gameId];
+  const prevScoreCoins = Math.floor(rec.bestScore / 10);
+  const newScoreCoins = Math.floor(rawScore / 10);
+  let earnedCoins = 0, breakdown = [];
+
+  if (!rec.cleared) {
+    earnedCoins += newScoreCoins + gConf.firstBonus;
+    breakdown.push(`首次通關得分折算 +${newScoreCoins} 🪙`, `首通大獎 +${gConf.firstBonus} 🪙`);
+    rec.cleared = true;
+  } else {
+    if (newScoreCoins > prevScoreCoins) {
+      const diff = newScoreCoins - prevScoreCoins;
+      earnedCoins += diff;
+      breakdown.push(`刷新最高分差額 +${diff} 🪙`);
+    }
+    earnedCoins += 2;
+    breakdown.push(`重溫複習獎 +2 🪙`);
+  }
+
+  rec.plays += 1;
+  if (rawScore > rec.bestScore) rec.bestScore = rawScore;
+  if (extraMeta.reflection) rec.reflection = extraMeta.reflection;
+
+  u.coins += earnedCoins;
+  u.logs.unshift({
+    time: new Date().toLocaleString("zh-HK", { hour12: false }),
+    item: `完成${gConf.title}（得分 ${rawScore}）`,
+    delta: `+${earnedCoins}`
+  });
+  saveUsers(users);
+  SFX.coin();
+  return { earnedCoins, breakdown: breakdown.join("；"), bestScore: rec.bestScore, totalCoins: u.coins };
+}
+
+/* ==================== 4. 內置遊戲 #1：《穿越石器時代》資料與邏輯 ==================== */
+const STONE_LEVELS = [
+  {
+    name: "第一關：舊石器時代", pop: "15 人（山洞氏族）", icons: "🌲 🕳️ 🔥 🦣",
+    intro: "【約前 250 萬 – 前 15000 年】人類按「南方古猿 ➔ 能人 ➔ 直立人 ➔ 智人」進化，學會直立行走與製造工具。",
+    crisisQ: "⚡ 生存危機：暴雨淋熄了森林大火留下的「天然火」！洞外有猛獸，生吃獸肉易染病，你如何帶領部落求生？",
+    opts: [
+      { t: "鑽木或敲擊石塊研發「人工取火」熟食驅獸；敲擊打製粗糙石器採獵，隨食物四處遊牧遷徙", ok: true, msg: "✅ 正確！掌握人工取火與打製石器，但因採獵食物不穩仍需遊牧遷徙。" },
+      { t: "直接生吃獸肉，並嘗試在山洞內開墾稻田及燒製陶器", ok: false, msg: "❌ 時代錯誤：舊石器時代尚未懂得農耕與製陶（屬新石器技術），扣減 10 分！" }
+    ],
+    summary: "🏠 居住衣服：樹巢或山洞、穿獸皮 ｜ 🪨 工具：敲擊打製粗糙石器 ｜ 🔥 科技：天然火➔人工取火熟食 ｜ 🌾 經濟：採集狩獵、遊牧遷徙",
+    checkQ: "🔐 時代檢核鎖：舊石器時代人類的工具與謀生方式是？",
+    checkOpts: ["敲擊打製粗糙石器；靠採集狩獵維生並四處遷徙", "廣泛用精細磨製石器；定居種植稻米", "使用青銅劍狩獵並居住在磚瓦城市"],
+    checkAns: 0
+  },
+  {
+    name: "第二關：中石器時代", pop: "120 人（河畔營地）", icons: "🏞️ 🛖 🏹 🐕 🛶",
+    intro: "【約前 15000 – 前 10000 年】冰河時期結束、氣候回暖，進入連接舊、新石器的「過渡時期文化」。",
+    crisisQ: "⚡ 生存危機：大型猛獸減少，變成奔跑極快的野鹿、飛鳥與游魚！笨重舊石器打不中獵物，山洞亦太擠迫！",
+    opts: [
+      { t: "製造局部磨製細小石器，發明「弓箭、魚叉、獨木舟」；以木石草建簡易房屋，並嘗試馴養狗和羊", ok: true, msg: "✅ 正確！弓箭魚叉大幅提升捕獲率，飼養狗與羊推動部落向定居過渡！" },
+      { t: "堅持抱起粗糙大石塊追逐飛鳥，全員退回樹上搭巢", ok: false, msg: "❌ 失敗：工具追不上環境轉變，族人挨餓（扣減 10 分）！" }
+    ],
+    summary: "🏠 居住衣服：木石草／獸皮建簡易房屋 ｜ 🪨 工具：局部磨製細石器（弓箭、魚叉） ｜ 🔥 科技：獨木舟與初步馴養 ｜ 🌾 經濟：採獵捕魚＋逐步飼養狗、羊",
+    checkQ: "🔐 時代檢核鎖：中石器時代在工具與馴養動物上有何突破？",
+    checkOpts: ["發明鐵犁耕田及飼養戰馬", "製造局部磨製石器（發明弓箭、魚叉），並開始飼養狗、羊", "發明文字記錄狩獵數量"],
+    checkAns: 1
+  },
+  {
+    name: "第三關：新石器時代", pop: "1,500 人（農耕大村落）", icons: "🌾 🏡 🏺 🧵 🐄",
+    intro: "【約前 10000 – 前 4000 年】部落人口破千，人類迎來從「遊牧」走向「定居農耕」的重大轉折！",
+    crisisQ: "⚡ 生存危機：單靠打獵無法養活千人；穀物露天存放易被田鼠偷吃發霉，夏天穿獸皮更悶熱生病！",
+    opts: [
+      { t: "沿河湖建村落定居種稻麥與畜牧；廣泛用磨製精細石器及灌溉技術、燒製陶器儲糧水、以麻絲紡織衣服", ok: true, msg: "✅ 正確！定居農耕與灌溉帶來穩定糧食，陶器妥善儲糧煮食，麻絲衣物清爽衛生！" },
+      { t: "放棄耕作繼續四處流浪，把野果堆在泥地淋雨", ok: false, msg: "❌ 失敗：遊牧採獵無法支撐千人村落（扣減 10 分）！" }
+    ],
+    summary: "🏠 居住衣服：沿河湖建村落定居、麻絲紡織衣服 ｜ 🪨 工具：廣泛用磨製精細石器及耕具 ｜ 🔥 科技：燒製陶器、灌溉與研究氣候 ｜ 🌾 經濟：農耕（種稻、麥）與畜牧",
+    checkQ: "🔐 時代檢核鎖：新石器時代如何解決儲糧與衣物問題？",
+    checkOpts: ["燒製陶器盛載儲存糧水；利用麻、絲紡織衣服", "用玻璃樽儲水；用棉花人造纖維製衣", "只懂保存天然火烤肉；繼續只穿厚獸皮"],
+    checkAns: 0
+  },
+  {
+    name: "第四關：香港先民考察", pop: "3,800 人（香江沿海聚落）", icons: "🌊 ⛵ 🪓 🏺 🐚",
+    intro: "【約前 4000 年・大嶼山及馬灣沿海】你南下考察香港遠古先民遺址，運用四件出土文物解難！",
+    crisisQ: "⚡ 沿海難題：岸邊林木茂密需伐木造船、海浪急需固定漁網、魚獲淡水需容器盛載烹煮，族人亦想製作耳飾打扮！",
+    opts: [
+      { t: "石斧（砍樹造舟）＋ 石網墜（固定漁網捕魚）＋ 陶罐（盛載食物淡水）＋ 石玦（打磨玉石耳飾裝飾品）", ok: true, msg: "✅ 正確！證明香港先民早在新石器時代已定居沿海並具審美工藝！" },
+      { t: "用石玦砍樹、用陶罐綁漁網沉底、用石網墜裝水", ok: false, msg: "❌ 配對錯誤：石玦是耳飾一敲即碎，石網墜無法盛水（扣減 10 分）！" }
+    ],
+    summary: "🏠 居住裝飾：沿海定居、佩戴石玦(B) ｜ 🪨 工具：磨製石斧(D)伐木、石網墜(C)固定漁網 ｜ 🔥 科技：燒製陶罐(A)與玉石鑽孔打磨 ｜ 🌾 經濟：海洋捕魚採貝與初步農耕",
+    checkQ: "🔐 時代檢核鎖：香港出土磨製石斧、石網墜、陶罐及石玦，反映先民最早在哪個時代生活？",
+    checkOpts: ["舊石器時代早期", "新石器時代", "鐵器時代"],
+    checkAns: 1
+  },
+  {
+    name: "第五關：建立文明大國", pop: "50,000 人（信史王國）", icons: "🏛️ 🏯 📜 ⚖️ ⚔️",
+    intro: "【約公元前 4000 年起】農業剩餘養活了工匠與官員，你的部落聯盟擴張為擁有城牆與宮殿的大國家！",
+    crisisQ: "⚡ 建國終極難題：國家人口數萬，單靠記憶與結繩經常算錯糧稅、忘記法令；而且石器在工程中易碎！",
+    opts: [
+      { t: "發明「文字」記錄政令稅收（正式踏入信史時期），並按製造工具物料由石器演進至銅器、鐵器時代", ok: true, msg: "✅ 建國成功！約前 4000 年發明文字標誌人類由「史前時期」邁進「信史時期（文明時代）」！" },
+      { t: "廢除法令解散國家，禁止使用任何文字與金屬", ok: false, msg: "❌ 失敗：沒有文字與制度管理，龐大國家陷入混亂（扣減 10 分）！" }
+    ],
+    summary: "🏠 居住社會：城市與國家都城 ｜ 🪨 工具劃分：按工具物料分為石器➔銅器➔鐵器時代 ｜ 🔥 科技里程碑：前4000年發明文字進入信史時期 ｜ 🌾 經濟：農業剩餘支持分工與稅收",
+    checkQ: "🔐 終極檢核鎖：「史前時期」與「信史時期」以甚麼為分界？石、銅、鐵器時代又按甚麼劃分？",
+    checkOpts: [
+      "以約公元前 4000 年「發明文字」分界；按「人類製造工具的主要物料」劃分石、銅、鐵器時代",
+      "以「學會用火」分界；按「房屋高度」劃分三個時代",
+      "以「飼養狗羊」分界；按「人口多少」劃分三個時代"
+    ],
+    checkAns: 0
+  }
+];
+
+let SG = { lvl: 0, score: 100, crisisDone: false, fb: "", checkErr: "", rewardResult: null };
+function startStoneGame() {
+  SG = { lvl: 0, score: 100, crisisDone: false, fb: "", checkErr: "", rewardResult: null };
+  App.view = "play_stone"; SFX.ok(); render();
+}
+
+/* =========================================================================
+   5. 內置遊戲 #2：《暗夜微光：1933–1945 二戰猶太人求生記》完整引擎
+   （無提示雙難度、雙路線自選、放大數值看板、中途機會題、無限退回機制）
+========================================================================= */
+const WW2_DIFFS = [
+  { id: "std", name: "🟠 標準難度｜德國城市居民", desc: "無選項提示。標準暴露風險（×1.0），適合掌握歷史脈絡。", base: { risk: 15, health: 80, money: 75, hope: 80 }, rMult: 1.0, dMult: 1.0, scoreBonus: 0 },
+  { id: "hard", name: "🔴 嚴酷難度｜佔領區高危處境", desc: "無選項提示！暴露風險增幅 ×1.35、消耗加重，通關額外獲 +30 遊戲分（折算更多 HOYU COINS）！", base: { risk: 28, health: 65, money: 55, hope: 68 }, rMult: 1.35, dMult: 1.25, scoreBonus: 30 }
+];
+const WW2_ROLES = [
+  { icon: "🩺", title: "猶太診所醫生", bonus: "初始健康口糧 +10", mod: { risk: 0, health: 10, money: 0, hope: 0 } },
+  { icon: "🖨️", title: "印刷廠技術工", bonus: "初始暴露風險 -8%", mod: { risk: -8, health: 0, money: 0, hope: 5 } },
+  { icon: "⌚", title: "鐘錶店小東主", bonus: "初始積蓄物資 +15", mod: { risk: 0, health: 0, money: 15, hope: 0 } }
+];
+
+const WW2_CHAPTERS = [
+  {
+    era: "1933 年｜第 1 章：代罪羔羊與排斥之始", decree: "1933 抵制猶太商店與清洗公職",
+    bg: "1929 經濟大蕭條令德國逾 600 萬人失業。希特拉利用反猶偏見，把戰敗與經濟崩潰歸咎於猶太人，發動衝鋒隊抵制猶太商店並革除猶太公職人員。",
+    scenarios: [
+      {
+        tag: "🏪 路線 A：店舖抵制危機", title: "衝鋒隊封門與塗鴉侮辱", preview: "面對納粹經濟排斥與街頭挑釁。",
+        scene: "褐衫衝鋒隊在門外高舉「不要向猶太人買東西！」木牌，收入斷絕，房東要求提前交租。",
+        choices: [
+          { text: "低調拉閘停業避開衝突，變賣部分家當儲備現金並建立親友互助網", delta: { risk: -6, health: -8, money: -20, hope: 15 }, log: "你忍痛收縮開支避開挑釁，雖損失 20 點積蓄，但降低了暴露風險並凝聚互助力量。" },
+          { text: "衝出門外撕毀標語，向路人公開演說控訴納粹違憲", delta: { risk: 42, health: -25, money: 0, hope: -15 }, log: "極權專政下警察任由衝鋒隊毆打你，更將你列入蓋世太保監視黑名單！" },
+          { text: "認為只是短暫口號，借貸擴充店面並高調登報宣傳", delta: { risk: 22, health: -10, money: -35, hope: -20 }, log: "櫥窗當晚被砸爛，貨物血本無歸，物資大幅暴跌！" }
+        ]
+      },
+      {
+        tag: "📚 路線 B：焚書與鄰里告密", title: "廣場焚書與青年團盤問", preview: "面對納粹思想洗腦與社區監視。",
+        scene: "納粹在廣場焚燒猶太學者書籍，鄰居家的希特拉青年團少年正懷疑你家中藏有禁書！",
+        choices: [
+          { text: "連夜將敏感書信藏於地板暗格，外出保持沉默低調，絕不評論時政", delta: { risk: -8, health: -5, money: -10, hope: 12 }, log: "你謹慎收起把柄，令狂熱鄰居無從舉報，暴露風險下降。" },
+          { text: "信任相識十年的鄰居，向他傾訴對希特拉種族優越論的不滿", delta: { risk: 38, health: 0, money: -15, hope: -25 }, log: "在洗腦與獎勵告密風氣下，鄰居竟向黨部舉報你，引來上門搜查與罰款！" },
+          { text: "帶同禁書到街頭派發，試圖喚醒被宣傳蒙蔽的民眾", delta: { risk: 48, health: -20, money: 0, hope: -15 }, log: "秘密警察當場追捕你！你棄書逃脫但已被列入盤查名單！" }
+        ]
+      }
+    ]
+  },
+  {
+    era: "1935 年｜第 2 章：《紐倫堡法案》制度化隔離", decree: "1935《紐倫堡法案》剝奪公民權",
+    bg: "納粹通過《紐倫堡法案》，從法律上剝奪猶太人的德國公民身份，禁止與「雅利安人」通婚，公共場所全面實施種族隔離。",
+    scenarios: [
+      {
+        tag: "⚖️ 路線 A：公民權喪失與友人牽連", title: "保護正直的雅利安好友", preview: "體會法律如何淪為迫害少數群體的工具。",
+        scene: "你失去公民保護權！一位暗中接濟你們的「雅利安裔」好友若繼續公開登門，雙方都會被控違法！",
+        choices: [
+          { text: "主動請好友停止日間公開來訪以免入獄，改用後巷暗號傳遞消息與物資", delta: { risk: -10, health: 10, money: -15, hope: 18 }, log: "你的體諒保護了好友，讓他能安全留在體制內繼續暗中支援你！" },
+          { text: "無視法令，堅持週末與雅利安好友到市中心餐廳公開聚餐", delta: { risk: 40, health: -15, money: -20, hope: -20 }, log: "餐廳經理立即報警！你們雙雙遭到拘留審訊與重罰！" },
+          { text: "將大半家產交給陌生官員換取口頭承諾的「豁免紙」", delta: { risk: 25, health: -10, money: -40, hope: -25 }, log: "官員收錢後翻臉不認人，你的積蓄幾乎被掏空！" }
+        ]
+      },
+      {
+        tag: "🏥 路線 B：醫療排斥與生計轉型", title: "公立醫院拒診與寒冬求存", preview: "探索被逐出專業領域後的社群自救。",
+        scene: "寒冬流感肆虐，市政醫院貼出「猶太人免進」，家人急需藥物與煤炭！",
+        choices: [
+          { text: "參與猶太社區互助診所與工藝社，以手藝換取藥物煤炭過冬", delta: { risk: 5, health: 22, money: -18, hope: 15 }, log: "社群團結互助發揮關鍵作用，家人康復，健康與希望顯著回升！" },
+          { text: "借用他人雅利安身份證混入國立醫院藥房取藥", delta: { risk: 36, health: 15, money: -10, hope: -10 }, log: "雖拿到藥物，但職員對證件起疑並通報巡警，暴露風險急升！" },
+          { text: "為省錢不買煤炭與藥物，全家人捱凍硬撐", delta: { risk: 0, health: -32, money: 5, hope: -22 }, log: "嚴寒引發肺炎，健康與求生意志大幅崩潰！" }
+        ]
+      }
+    ]
+  },
+  {
+    era: "1938 年 11 月｜第 3 章：水晶之夜與財產掠奪", decree: "1938 財產雅利安化與水晶之夜搜捕",
+    bg: "納粹強奪猶太產業（「雅利安化」）、護照印紅「J」。11 月 9–10 日發動「水晶之夜」，焚毀會堂、砸毀逾 7,000 商店，逮捕 3 萬名猶太男子入集中營！",
+    scenarios: [
+      {
+        tag: "🔥 路線 A：「水晶之夜」午夜大搜捕", title: "碎玻璃之夜與抓捕卡車", preview: "直面由排斥轉向全國公開暴力拘捕的轉折點。",
+        scene: "深夜街外火光衝天，暴徒與黨衛軍正逐戶破門逮捕成年猶太男子送往集中營，皮靴聲已到樓梯間！",
+        choices: [
+          { text: "熄滅所有燈光，放棄笨重財物從天台退往友善基督徒鄰居閣樓躲避三天", delta: { risk: -12, health: -10, money: -25, hope: 15 }, log: "住所雖遭洗劫損失物資，但你成功避開 3 萬人大搜捕保住性命！" },
+          { text: "留在亮燈客廳守護銀器，向衝進來的暴徒出示納稅單講理", delta: { risk: 50, health: -30, money: -35, hope: -25 }, log: "暴徒搶光財物並將你打傷！你趁混亂掙脫，暴露風險瀕臨極限！" },
+          { text: "衝出正門跑往警察局報案求救", delta: { risk: 45, health: -25, money: -20, hope: -30 }, log: "警察已奉命協助逮捕猶太人！你在警局門外險些自投羅網！" }
+        ]
+      },
+      {
+        tag: "🛂 路線 B：護照紅「J」印與資產強徵", title: "十億馬克罰款與逃亡難關", preview: "了解戰前猶太人財產被掠奪與離境受阻處境。",
+        scene: "納粹向猶太人反徵 10 億馬克罰款，你的護照被蓋上紅「J」印，邊境盤查極嚴！",
+        choices: [
+          { text: "按規定申報部分帳面資產降疑，暗中將應急金飾縫入厚大衣內層備用", delta: { risk: -6, health: -8, money: -22, hope: 12 }, log: "你承受了「雅利安化」經濟掠奪，但暗藏的應急物資保住了戰時生機。" },
+          { text: "購買粗糙假通行證，日間硬闖蓋世太保把守的邊境車站", delta: { risk: 42, health: -10, money: -30, hope: -18 }, log: "假印章被識破，你棄掉行李跳車逃回，財物與安全雙雙重創！" }
+        ]
+      }
+    ]
+  },
+  {
+    era: "1939–1941 年｜第 4 章：高牆隔都與黃色大衛之星", decree: "1939–41 封鎖隔離區與強制戴黃星",
+    bg: "二戰爆發後，納粹把猶太人封鎖於高牆「隔離區（Ghettos）」，配給極少引發飢荒與傷寒，並強制外出佩戴「黃色六角大衛之星」。",
+    scenarios: [
+      {
+        tag: "🧱 路線 A：隔離區飢餓與斑疹傷寒", title: "極低配給下的防疫求存", preview: "在飢荒與傳染病威脅下分配資源。",
+        scene: "高牆封死！官方配給難以果腹，街上傷寒肆虐，不戴黃星或違宵禁者即遭射殺。",
+        choices: [
+          { text: "縫妥黃星在木工坊勞動保住「工作證」，用儲備換馬鈴薯與肥皂煮沸食水防疫", delta: { risk: -8, health: 20, money: -25, hope: 16 }, log: "肥皂與熟水助你免染傷寒，工作證暫緩被驅逐，健康與希望回升！" },
+          { text: "撕下黃色大衛之星，午夜宵禁鑽牆外出黑市搶購肉食", delta: { risk: 40, health: 22, money: -25, hope: -10 }, log: "雖換到食物，但回程被探射燈照中遭憲兵追捕，暴露風險暴增！" },
+          { text: "不花分毫，每天只吃發霉配給與生水硬撐", delta: { risk: 5, health: -38, money: 0, hope: -25 }, log: "嚴重營養不良與高燒令健康值斷崖式下跌！" }
+        ]
+      },
+      {
+        tag: "📖 路線 B：地下讀書會與秘密鐵盒檔案", title: "高牆內的精神抵抗", preview: "參考華沙隔都秘密保存歷史真相事蹟。",
+        scene: "學者號召秘密記錄納粹罪證埋入地底鐵盒，並教導孩童讀書，但巡邏隊隨時抽查！",
+        choices: [
+          { text: "在放哨員掩護下低調參與互助及記錄真相，將鐵盒深埋地窖煤堆", delta: { risk: 8, health: -8, money: -10, hope: 28 }, log: "守護尊嚴與歷史記憶令你的求生希望大幅飆升！" },
+          { text: "不設放哨，在臨街窗邊召集數十人大聲朗誦反戰宣言", delta: { risk: 44, health: -20, money: -10, hope: -15 }, log: "巡邏隊聞聲破門而入，住處被列為高危搜查點！" }
+        ]
+      }
+    ]
+  },
+  {
+    era: "1942–1943 年｜第 5 章：萬湖會議「最終解決方案」", decree: "1942 最終解決方案：火車送往滅絕營",
+    bg: "1942 年萬湖會議落實系統化滅絕計劃「最終解決方案（Final Solution）」，以「往東方重新安置」為謊言，用火車將數百萬人運往奧斯威辛等滅絕營殺害。",
+    scenarios: [
+      {
+        tag: "🚂 路線 A：轉運廣場「重新安置」謊言", title: "死亡列車前的十分鐘抉擇", preview: "識破納粹「派麵包重新安置」的致命騙局。",
+        scene: "黨衛軍包圍全區，廣播命所有人到廣場集合乘火車「往東方工作並獲發麵包」；地下密報指終點是滅絕營毒氣室！",
+        choices: [
+          { text: "識破謊言！耗盡積蓄經下水道潛出封鎖線，躲入城外「國際義人」書櫃後的秘密閣樓", delta: { risk: -15, health: -12, money: -25, hope: 22 }, log: "你避開了死亡列車，在冒死救人的正義市民掩護下潛入秘密閣樓！" },
+          { text: "相信官方廣播並為領取麵包，提行李到廣場登上密封貨運火車", instantFail: "你誤信「重新安置」謊言登上開往奧斯威辛滅絕營的列車，被捕遇害（遊戲失敗）。" },
+          { text: "日間不作掩護直接硬闖武裝黨衛軍路障", delta: { risk: 52, health: -25, money: -15, hope: -15 }, log: "哨兵開槍掃射！你擦傷逃入廢墟，全區展開地毯式搜捕！" }
+        ]
+      },
+      {
+        tag: "🏭 路線 B：正義商人軍工保護名單", title: "爭取列入救命工廠名單", preview: "參考辛德勒工廠保護猶太工人免遭遣送事蹟。",
+        scene: "清場展開！城內一位富同情心的德國工廠東主正爭取將猶太技工列入「必要軍工豁免名單」！",
+        choices: [
+          { text: "憑手藝並捐出積蓄協助工友，爭取列入正義商人的保護名單留廠避過清場", delta: { risk: -12, health: -10, money: -22, hope: 25 }, log: "如同真實歷史的「辛德勒名單」，廠主周旋保護工人免被送往滅絕營！" },
+          { text: "向可疑黑市線人交出地址與財物代辦蓋世太保通行證", delta: { risk: 46, health: -15, money: -30, hope: -25 }, log: "那是誘捕圈套！你拼命翻牆才逃離黑頭車追捕！" }
+        ]
+      }
+    ]
+  },
+  {
+    era: "1944 冬 – 1945 春｜第 6 章：黎明前的最後搜捕", decree: "1944–45 戰敗前夕懸賞搜屋",
+    bg: "盟軍與蘇軍逼近，但蓋世太保仍瘋狂搜捕藏匿者（如安妮・法蘭克一家在 1944 年 8 月被捕），解放前夕最為兇險！",
+    scenarios: [
+      {
+        tag: "🕯️ 路線 A：閣樓暗門外的蓋世太保", title: "屏息靜默迎接盟軍解放", preview: "體驗藏匿者在突擊搜屋下的極限忍耐。",
+        scene: "遠處傳來盟軍炮聲，但樓下突然被蓋世太保撞門搜查，正停在掩蓋閣樓暗門的書櫃前盤問屋主！",
+        choices: [
+          { text: "死死捂住口鼻保持絕對靜默，與收留者默契堅持至搜查隊離開，靜候盟軍坦克進城", delta: { risk: -15, health: -10, money: 0, hope: 30 }, log: "蓋世太保未發現暗門離去！數日後盟軍進城、納粹投降，你成功活下來了！" },
+          { text: "聽到炮聲以為德軍已走，立即推開暗門衝上大街歡呼", delta: { risk: 48, health: -20, money: 0, hope: -20 }, log: "街上仍是潰退中的黨衛軍！幸得屋主塞錢掩護才撿回一命！" },
+          { text: "驚慌下在閣樓大力搬動木箱堵門發出巨響", instantFail: "巨響暴露了書櫃暗門！蓋世太保破門將你逮捕，在解放前夕功虧一簣。" }
+        ]
+      },
+      {
+        tag: "❄️ 路線 B：嚴冬斷糧與最後互助", title: "轟炸斷水斷糧下的意志考驗", preview: "在戰爭末期的混亂嚴寒中堅守生命。",
+        scene: "空襲切斷水電，地窖只剩最後兩塊乾麵包，外面仍有納粹殘兵搶掠！",
+        choices: [
+          { text: "收集融雪煮沸飲用，將乾糧分小份與同伴互相鼓勵配給，靜待德軍撤離", delta: { risk: -10, health: -12, money: -10, hope: 28 }, log: "憑自律與溫暖扶持捱過嚴冬！1945 年春，盟軍解放全城！" },
+          { text: "披上破損德軍外套混入亂兵中搶奪軍糧車", delta: { risk: 45, health: 10, money: 0, hope: -18 }, log: "憲兵督戰隊正在處決逃兵！你在槍林彈雨中狼狽逃回地窖！" }
+        ]
+      }
+    ]
+  }
+];
+
+const WW2_CHANCES = [
+  { ref: "📻 突發機遇｜地下電台時局分析", q: "為何 1930 年代初納粹黨能迅速煽動德國民眾支持反猶太政策？", opts: ["利用一戰戰敗與 1929 經濟大蕭條把猶太人當「代罪羔羊」，結合雅利安人種優越論與極權洗腦", "猶太人武裝佔領柏林國會", "英法強迫德國驅逐猶太商戶"], ans: 0, win: { risk: -18, health: 0, money: 15, hope: 20 }, lose: { risk: 22, health: -10, money: 0, hope: -15 }, wTxt: "✅ 分析精準！親友提早轉移物資並低調防範！", lTxt: "⚠️ 誤判時局，防備不足令暴露風險上升！" },
+  { ref: "🛂 突發機遇｜街頭哨站法例盤查", q: "1935 年納粹通過哪項法案，正式剝奪猶太人公民權並禁止與雅利安人通婚？", opts: ["《慕尼黑協定》", "《紐倫堡法案》（Nuremberg Laws）", "《威瑪憲法》"], ans: 1, win: { risk: -20, health: 10, money: 0, hope: 15 }, lose: { risk: 26, health: -15, money: -15, hope: -10 }, wTxt: "✅ 熟悉《紐倫堡法案》禁區規定，提前繞路安全脫身！", lTxt: "⚠️ 誤闖禁區遭衛兵扣查罰款！" },
+  { ref: "🏚️ 突發機遇｜午夜黑市暗號補給", q: "二戰期間納粹除封鎖「隔離區（Ghettos）」外，還強制猶太人外出縫上甚麼識別標記？", opts: ["紅十字臂章", "印有「Jude」的黃色六角大衛之星", "藍色鐵十字章"], ans: 1, win: { risk: -10, health: 25, money: 15, hope: 15 }, lose: { risk: 20, health: -18, money: -10, hope: -12 }, wTxt: "✅ 暗號正確！獲得珍貴盤尼西林藥物與乾糧補給！", lTxt: "⚠️ 接頭失誤錯失補給並驚動哨兵！" },
+  { ref: "🚂 突發機遇｜鐵路調度員密報", q: "1942 年萬湖會議協調將全歐猶太人運往奧斯威辛等滅絕營屠殺，該計劃代號是？", opts: ["「最終解決方案」（Final Solution）", "「海獅計劃」", "「巴巴羅薩行動」"], ans: 0, win: { risk: -22, health: 10, money: 0, hope: 20 }, lose: { risk: 28, health: -15, money: 0, hope: -18 }, wTxt: "✅ 識破「最終解決方案」真相，帶領同伴及時撤離！", lTxt: "⚠️ 未能看穿滅絕企圖，險些落入包圍網！" },
+  { ref: "🕊️ 突發機遇｜國際義人救援網", q: "二戰時冒險簽發上海「生命簽證」的中國領事及簽發過境簽證的日本領事分別是誰？", opts: ["何鳳山、杉原千畝（與德國商人辛德勒同獲尊稱「國際義人」）", "戈培爾、希姆萊", "張伯倫、達拉第"], ans: 0, win: { risk: -20, health: 18, money: 15, hope: 25 }, lose: { risk: 15, health: -10, money: 0, hope: -10 }, wTxt: "✅ 成功聯繫國際義人救援網，獲得庇護支援！", lTxt: "⚠️ 錯失救援接頭機會！" }
+];
+
+const WW2_FINAL_QUIZ = [
+  { q: "1. 【大屠殺原因】納粹黨為何能在德國推動反猶太滅絕政策？", opts: ["利用戰敗與經濟大蕭條把猶太人當代罪羔羊，結合雅利安人種優越論、宣傳洗腦及秘密警察極權統治", "猶太人發動軍事政變", "國際聯盟下令種族隔離"], ans: 0 },
+  { q: "2. 【法律與暴力轉折】1935 年剝奪公民權的法案，與 1938 年 11 月全國砸毀會堂商店並拘捕 3 萬人的事件是？", opts: ["《凡爾賽條約》與諾曼第登陸", "《紐倫堡法案》與「水晶之夜」", "《慕尼黑協定》與萬湖會議"], ans: 1 },
+  { q: "3. 【隔離與滅絕】二戰期間納粹如何逐步實施種族屠殺？", opts: ["強制戴黃色大衛之星並封鎖於「隔離區」，1942 年以「最終解決方案」用火車運往奧斯威辛等滅絕營殺害", "免費送往美國定居", "允許自由遷居農村"], ans: 0 }
+];
+
+let ww2Stack = [];
+let W2 = {};
+function clamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
+
+function initWW2Setup() {
+  ww2Stack = [];
+  W2 = {
+    phase: "setup", diffIdx: 0, roleIdx: 0, chapIdx: 0, scenIdx: null,
+    stats: { risk: 15, health: 80, money: 75, hope: 80 }, decrees: [],
+    lastImpact: null, failMsg: "", quizErr: "", rf1: "", rf2: "", note: "", rewardRes: null, finalScore: 0
+  };
+  App.view = "play_ww2"; SFX.ok(); render();
+}
+
+function ww2SaveSnap() { ww2Stack.push(JSON.parse(JSON.stringify(W2))); }
+function ww2Undo() {
+  if (!ww2Stack.length) return;
+  SFX.rewind();
+  document.getElementById("ww2ChanceModal").style.display = "none";
+  W2 = ww2Stack.pop();
+  render();
+}
+
+function ww2ApplyDelta(raw, scalePenalty = true) {
+  const df = WW2_DIFFS[W2.diffIdx];
+  const bf = { ...W2.stats };
+  let rD = raw.risk || 0; if (rD > 0 && scalePenalty) rD = Math.round(rD * df.rMult);
+  let hD = raw.health || 0; if (hD < 0 && scalePenalty) hD = Math.round(hD * df.dMult);
+  let mD = raw.money || 0; if (mD < 0 && scalePenalty) mD = Math.round(mD * df.dMult);
+  let pD = raw.hope || 0;
+  W2.stats.risk = clamp(bf.risk + rD);
+  W2.stats.health = clamp(bf.health + hD);
+  W2.stats.money = clamp(bf.money + mD);
+  W2.stats.hope = clamp(bf.hope + pD);
+  return [
+    { label: "🚨 暴露風險", bf: bf.risk + "%", af: W2.stats.risk + "%", diff: W2.stats.risk - bf.risk, suf: "%", inv: true },
+    { label: "🍞 健康口糧", bf: bf.health, af: W2.stats.health, diff: W2.stats.health - bf.health, suf: "", inv: false },
+    { label: "💶 積蓄物資", bf: bf.money, af: W2.stats.money, diff: W2.stats.money - bf.money, suf: "", inv: false },
+    { label: "🕯️ 希望尊嚴", bf: bf.hope, af: W2.stats.hope, diff: W2.stats.hope - bf.hope, suf: "", inv: false }
+  ];
+}
+
+function renderWW2ImpactTiles(items) {
+  return `<div class="impact-grid">${items.map(it => {
+    const zero = it.diff === 0;
+    const good = zero ? null : (it.inv ? it.diff < 0 : it.diff > 0);
+    const tCls = zero ? "" : (good ? "good" : "bad");
+    const dCls = zero ? "d-neu" : (good ? "d-good" : "d-bad");
+    const sgn = it.diff > 0 ? `+${it.diff}${it.suf}` : `${it.diff}${it.suf}`;
+    return `<div class="impact-tile ${tCls}">
+      <div style="font-size:0.83rem;font-weight:800;color:#e2e8f0;">${it.label}</div>
+      <div class="impact-delta ${dCls}">${sgn}</div>
+      <div style="font-size:0.8rem;color:#cbd5e1;">${it.bf} ➔ <strong>${it.af}</strong></div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function ww2CheckFail(ctxName) {
+  if (W2.stats.risk >= 100) { W2.failMsg = `【暴露風險達 100%・被蓋世太保逮捕！】在「${ctxName}」中行蹤敗露被送往集中營，遊戲失敗。`; return true; }
+  if (W2.stats.health <= 0) { W2.failMsg = `【健康口糧歸零！】在嚴苛配給與疫病下體力耗盡倒下，遊戲失敗。`; return true; }
+  if (W2.stats.hope <= 0) { W2.failMsg = `【求生意志崩潰！】長期迫害擊垮了精神防線，放棄躲藏被捕，遊戲失敗。`; return true; }
+  return false;
+}
+
+/* ==================== 6. 主畫面與雙遊戲渲染 ==================== */
+function renderHeader() {
+  const nav = document.getElementById("headerNav");
+  if (!App.currentUser) {
+    nav.innerHTML = `<button class="btn-sm btn-outline" onclick="openAdminModal()">👨‍🏫 教師後台</button>`;
+    return;
+  }
+  const u = loadUsers()[App.currentUser];
+  nav.innerHTML = `
+    <span class="coin-pill">🪙 HOYU COINS：${u.coins}</span>
+    <span style="font-size:0.88rem;">👤 ${u.cls}（${u.no}）${u.name} ${u.badge || ""}</span>
+    <button class="btn-sm btn-outline" onclick="exitAnyGameToHub()">🎮 遊戲大廳</button>
+    <button class="btn-sm btn-outline" onclick="openAdminModal()">👨‍🏫 教師後台</button>
+    <button class="btn-sm btn-outline" onclick="App.currentUser=null;App.isAdminAuthed=false;App.view='auth';render();">登出</button>
+  `;
+}
+
+function exitAnyGameToHub() {
+  document.getElementById("ww2ChanceModal").style.display = "none";
+  if ((App.view === "play_stone" && !SG.rewardResult) || (App.view === "play_ww2" && W2.phase !== "setup" && W2.phase !== "rewardSummary")) {
+    if (!confirm("中途離開將不結算本局 HOYU COINS，確定返回遊戲大廳嗎？")) return;
+  }
+  App.view = "hub"; render();
+}
+
+function render() {
+  renderHeader();
+  const root = document.getElementById("appRoot");
+
+  // A. 登入與註冊
+  if (App.view === "auth") {
+    const isReg = App.authMode === "register";
+    root.innerHTML = `
+      <div class="card auth-box">
+        <div class="tabs">
+          <button class="tab-btn ${!isReg?'active':''}" style="flex:1;" onclick="App.authMode='login';App.authMsg='';render();">🔐 學生登入</button>
+          <button class="tab-btn ${isReg?'active':''}" style="flex:1;" onclick="App.authMode='register';App.authMsg='';render();">✨ 創建新帳號</button>
+        </div>
+        <h2 style="margin:0 0 6px 0;">${isReg ? "創建 HOYU 歷史學習帳號" : "登入 HOYU 歷史遊戲平台"}</h2>
+        <p style="margin:0 0 12px 0;font-size:0.88rem;color:var(--muted);">挑戰石器時代與二戰歷史關卡，賺取 <strong>🪙 HOYU COINS</strong>！</p>
+        <label><strong>登入帳號（例：s26001）</strong></label>
+        <input type="text" id="auUser" placeholder="請輸入帳號">
+        ${isReg ? `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div><label><strong>班別</strong></label><input type="text" id="auCls" placeholder="例：1A"></div>
+            <div><label><strong>學號</strong></label><input type="text" id="auNo" placeholder="例：08"></div>
+          </div>
+          <label><strong>真實姓名</strong></label>
+          <input type="text" id="auName" placeholder="請輸入真實姓名">
+        ` : ""}
+        <label><strong>密碼</strong></label>
+        <input type="password" id="auPass" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter')${isReg?'handleRegister()':'handleLogin()'}">
+        ${App.authMsg ? `<div class="fb fb-err">${App.authMsg}</div>` : ""}
+        <button class="btn-primary" style="width:100%;padding:11px;font-size:1rem;" onclick="${isReg ? 'handleRegister()' : 'handleLogin()'}">
+          ${isReg ? "🚀 立即創建帳號（送 +5 迎新 HOYU COINS）" : "進入歷史遊戲大廳 ➡️"}
+        </button>
+      </div>`;
+    return;
+  }
+
+  // B. 教師後台（無明文密碼，支援檢視雙遊戲成績與二戰反思）
+  if (App.view === "admin" && App.isAdminAuthed) {
+    const list = Object.entries(loadUsers());
+    root.innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;">👨‍🏫 教師管理後台（雙遊戲成績、反思與 HOYU COINS 管理）</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline-dark btn-sm" onclick="document.getElementById('changeAdminPwModal').style.display='flex'">🔑 更改教師密碼</button>
+            <button class="btn-green btn-sm" onclick="exportTSV()">📥 匯出 TSV 總帳目與反思表</button>
+            <button class="btn-primary btn-sm" onclick="App.isAdminAuthed=false;App.view=App.currentUser?'hub':'auth';render();">🔒 鎖定並返回</button>
+          </div>
+        </div>
+        ${list.length === 0 ? `<p style="color:var(--muted);">目前尚無學生註冊紀錄。</p>` : `
+          <table>
+            <thead><tr><th>帳號 / 班別</th><th>姓名</th><th>🪙 HOYU COINS</th><th>🪨 石器最高分</th><th>🕯️ 二戰最高分與個人反思</th><th>手動調整 / 重設</th></tr></thead>
+            <tbody>
+              ${list.map(([uid, u]) => {
+                const s1 = u.gameRecords?.stone_age_s1?.bestScore || "未玩";
+                const w2 = u.gameRecords?.ww2_holocaust?.bestScore || "未玩";
+                const ref = u.gameRecords?.ww2_holocaust?.reflection || "";
+                return `<tr>
+                  <td><code>${uid}</code><br><small>${u.cls} (${u.no})</small></td>
+                  <td><strong>${u.name}</strong> ${u.badge || ""}</td>
+                  <td><strong style="color:var(--gold);font-size:1rem;">${u.coins} 🪙</strong></td>
+                  <td>${s1}</td>
+                  <td><strong>${w2}</strong>${ref ? `<br><small style="color:var(--muted);">「${ref}」</small>` : ""}</td>
+                  <td>
+                    <button class="btn-sm btn-gold" onclick="adminAdjust('${uid}',10)">+10</button>
+                    <button class="btn-sm btn-outline-dark" onclick="adminAdjust('${uid}',-10)">-10</button>
+                    <button class="btn-sm btn-outline-dark" onclick="resetStudentPw('${uid}')">重設密碼</button>
+                  </td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`}
+      </div>`;
+    return;
+  }
+
+  // C. 遊戲 #1：石器時代
+  if (App.view === "play_stone") {
+    renderStoneView(root);
+    return;
+  }
+
+  // D. 遊戲 #2：二戰猶太人求生記
+  if (App.view === "play_ww2") {
+    renderWW2View(root);
+    return;
+  }
+
+  // E. 平台大廳 / 兌換店 / 收支紀錄
+  const u = loadUsers()[App.currentUser];
+  root.innerHTML = `
+    <div class="tabs">
+      <button class="tab-btn ${App.view==='hub'?'active':''}" onclick="App.view='hub';render();">🎮 歷史遊戲大廳（2 款已開放）</button>
+      <button class="tab-btn ${App.view==='shop'?'active':''}" onclick="App.view='shop';render();">🎁 HOYU COINS 獎勵兌換店</button>
+      <button class="tab-btn ${App.view==='history'?'active':''}" onclick="App.view='history';render();">📜 個人金幣帳目明細</button>
+    </div>
+
+    ${App.view === "hub" ? `
+      <div class="games-grid">
+        ${GAMES_CONFIG.map(g => {
+          const rec = u.gameRecords?.[g.id];
+          return `
+            <div class="game-card ${g.status==='soon'?'locked':''}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                  <span class="tag">${g.grade}</span>
+                  <span class="tag tag-gold">${g.ratioText}</span>
+                </div>
+                <h3 style="margin:6px 0;font-size:1.13rem;">${g.icon} ${g.title}</h3>
+                <p style="font-size:0.87rem;color:var(--muted);margin:0 0 12px 0;">${g.desc}</p>
+              </div>
+              <div>
+                <div style="font-size:0.82rem;color:var(--navy);margin-bottom:8px;font-weight:700;">
+                  ${rec?.cleared ? `✅ 已通關（最高分：${rec.bestScore} 分｜遊玩 ${rec.plays} 次）` : "🆕 尚未通關（首次通關享額外 HOYU COINS 獎賞！）"}
+                </div>
+                ${g.status === "active"
+                  ? `<button class="btn-primary" style="width:100%;" onclick="${g.launchFn}">🚀 進入遊戲賺取 HOYU COINS</button>`
+                  : `<button class="btn-outline-dark" style="width:100%;" disabled>🔒 預留擴充插槽（待開放）</button>`}
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+    ` : ""}
+
+    ${App.view === "shop" ? `
+      <div class="card">
+        <h3 style="margin:0 0 12px 0;">🎁 使用 HOYU COINS 兌換獎勵（結餘：<span style="color:var(--gold);">${u.coins} 🪙</span>）</h3>
+        <div class="games-grid">
+          ${REWARDS_SHOP.map(it => `
+            <div class="game-card">
+              <div>
+                <div style="font-size:1.8rem;">${it.icon}</div>
+                <h4 style="margin:6px 0 4px 0;">${it.name}</h4>
+                <p style="font-size:0.86rem;color:var(--muted);margin:0 0 12px 0;">${it.desc}</p>
+              </div>
+              <button class="btn-gold" ${u.coins < it.cost ? "disabled" : ""} onclick="redeemItem('${it.id}')">🪙 ${it.cost} HOYU COINS 兌換</button>
+            </div>`).join("")}
+        </div>
+      </div>
+    ` : ""}
+
+    ${App.view === "history" ? `
+      <div class="card">
+        <h3 style="margin:0 0 10px 0;">📜 ${u.name} 的 HOYU COINS 收支與兌換明細</h3>
+        <table>
+          <thead><tr><th>時間</th><th>項目／兌換憑證</th><th>金幣變動</th></tr></thead>
+          <tbody>${u.logs.map(l => `<tr><td>${l.time}</td><td>${l.item}</td><td><strong>${l.delta} 🪙</strong></td></tr>`).join("")}</tbody>
+        </table>
+      </div>
+    ` : ""}
+  `;
+}
+
+/* ==================== 7. 渲染石器時代與二戰求生畫面 ==================== */
+function renderStoneView(root) {
+  if (SG.rewardResult) {
+    const r = SG.rewardResult;
+    root.innerHTML = `
+      <div class="card" style="text-align:center;border:3px solid var(--gold);background:var(--gold-bg);">
+        <div style="font-size:2.5rem;">🏛️🪙</div>
+        <h2>恭喜建立信史文明大國！積分已折算為 HOYU COINS</h2>
+        <p>本局得分：<strong>${SG.score} 分</strong> ｜ 歷史最高分：<strong>${r.bestScore} 分</strong></p>
+        <div style="background:#fff;border:1.5px solid #fcd34d;border-radius:10px;padding:14px;max-width:540px;margin:12px auto;">
+          <div style="font-size:1.45rem;font-weight:900;color:var(--gold);">本次獲得：+${r.earnedCoins} HOYU COINS</div>
+          <div style="font-size:0.86rem;color:var(--muted);margin-top:4px;">${r.breakdown}</div>
+          <div style="font-weight:800;margin-top:8px;">錢包最新結餘：${r.totalCoins} 🪙</div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;">
+          <button class="btn-gold" onclick="App.view='shop';render();">🎁 前往獎勵兌換店</button>
+          <button class="btn-primary" onclick="App.view='hub';render();">🎮 返回遊戲大廳</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const lv = STONE_LEVELS[SG.lvl];
+  root.innerHTML = `
+    <div class="stone-stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div><strong>🪨 《穿越石器時代》</strong>｜聚落：${lv.icons} <strong>${lv.pop}</strong></div>
+        <div>🌟 得分：<strong style="color:#c86d25;font-size:1.1rem;">${SG.score} 分</strong>
+          <button class="btn-sm btn-outline-dark" style="margin-left:8px;" onclick="exitAnyGameToHub()">返回大廳</button>
+        </div>
+      </div>
+      <div class="era-bar">${STONE_LEVELS.map((s, i) => `<div class="era-step ${i===SG.lvl?'on':i<SG.lvl?'ok':''}">${i<SG.lvl?'✅ ':''}${s.name.split('：')[1]}</div>`).join("")}</div>
+      <h2 style="margin:6px 0;color:#4a2c11;">${lv.name}</h2>
+      <p style="margin:0 0 12px 0;font-size:0.9rem;color:#5c4d42;">${lv.intro}</p>
+      <div class="card" style="margin-bottom:12px;">
+        <p style="margin:0 0 10px 0;font-weight:800;">${lv.crisisQ}</p>
+        ${lv.opts.map((o, idx) => `<button class="opt-btn" ${SG.crisisDone?'disabled':''} onclick="pickStoneOpt(${idx})">▸ ${o.t}</button>`).join("")}
+        ${SG.fb ? `<div class="fb ${SG.crisisDone?'fb-ok':'fb-err'}">${SG.fb}</div>` : ""}
+      </div>
+      ${SG.crisisDone ? `
+        <div class="card" style="background:#f0fdf4;border-color:#86efac;">
+          <div style="font-size:0.86rem;font-weight:800;color:#166534;margin-bottom:8px;">📋 四大維度筆記：${lv.summary}</div>
+          <p style="margin:8px 0;font-weight:800;">${lv.checkQ}</p>
+          ${lv.checkOpts.map((co, ci) => `<label style="display:block;padding:7px 10px;background:#fff;border-radius:6px;margin-bottom:6px;border:1px solid #cbd5e1;cursor:pointer;font-size:0.9rem;"><input type="radio" name="st_chk" value="${ci}"> ${co}</label>`).join("")}
+          ${SG.checkErr ? `<div class="fb fb-err">${SG.checkErr}</div>` : ""}
+          <div style="text-align:right;margin-top:10px;">
+            <button class="btn-green" onclick="nextStoneLevel()">${SG.lvl < 4 ? "通過檢核鎖，下一時代 ➡️" : "🏆 完成建國，結算 HOYU COINS！"}</button>
+          </div>
+        </div>` : ""}
+    </div>`;
+}
+
+function renderWW2View(root) {
+  if (W2.phase === "rewardSummary") {
+    const r = W2.rewardRes;
+    root.innerHTML = `
+      <div class="card" style="text-align:center;border:3px solid var(--gold);background:var(--gold-bg);">
+        <div style="font-size:2.5rem;">🕯️🕊️🪙</div>
+        <h2>成功倖存並完成歷史價值反思！已發放 HOYU COINS</h2>
+        <p>本局求生與難度總評分：<strong>${W2.finalScore} 分</strong> ｜ 個人最高紀錄：<strong>${r.bestScore} 分</strong></p>
+        <div style="background:#fff;border:1.5px solid #fcd34d;border-radius:10px;padding:14px;max-width:560px;margin:12px auto;">
+          <div style="font-size:1.45rem;font-weight:900;color:var(--gold);">本次獲得：+${r.earnedCoins} HOYU COINS</div>
+          <div style="font-size:0.86rem;color:var(--muted);margin-top:4px;">${r.breakdown}</div>
+          <div style="font-size:0.88rem;margin-top:8px;color:var(--navy);">✍️ 你的歷史反思已同步儲存至個人學習檔案供老師查閱</div>
+          <div style="font-weight:800;margin-top:6px;">錢包最新結餘：${r.totalCoins} 🪙</div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;">
+          <button class="btn-gold" onclick="App.view='shop';render();">🎁 前往獎勵兌換店</button>
+          <button class="btn-primary" onclick="App.view='hub';render();">🎮 返回遊戲大廳</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // 二戰遊戲頂部操作列與狀態儀表板
+  const topBar = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <div><strong>🕯️ 《暗夜微光：1933–1945 二戰猶太人求生記》</strong></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm btn-undo" onclick="ww2Undo()" ${ww2Stack.length===0?'disabled':''}>⏪ 退回上一步 (${ww2Stack.length})</button>
+        <button class="btn-sm btn-outline" onclick="document.getElementById('ww2ArchiveModal').style.display='flex'">📂 歷史檔案館</button>
+        <button class="btn-sm btn-outline" onclick="exitAnyGameToHub()">返回平台大廳</button>
+      </div>
+    </div>`;
+
+  if (W2.phase === "setup") {
+    root.innerHTML = `<div class="ww2-wrap">${topBar}
+      <div class="ww2-panel">
+        <h2 style="margin:0 0 6px 0;">選擇職業身份與求生難度（不設安全提示）</h2>
+        <p style="font-size:0.9rem;margin:0 0 12px 0;">你將親歷 1933–1945 年納粹控制區的反猶太政策。<strong>暴露風險達 100% 被捕即告失敗</strong>；隨時可按「⏪ 退回上一步」比較不同歷史抉擇的放大後果。</p>
+        <strong>1. 選擇戰前職業身份：</strong>
+        <div class="select-grid">
+          ${WW2_ROLES.map((r, i) => `<div class="sel-card ${W2.roleIdx===i?'active':''}" onclick="W2.roleIdx=${i};render();">
+            <div style="font-weight:800;">${r.icon} ${r.title}</div>
+            <div style="font-size:0.83rem;color:var(--amber);font-weight:700;">${r.bonus}</div>
+          </div>`).join("")}
+        </div>
+        <strong>2. 選擇難度（嚴酷難度通關可獲額外 +30 分換更多金幣）：</strong>
+        <div class="select-grid">
+          ${WW2_DIFFS.map((d, i) => `<div class="sel-card ${W2.diffIdx===i?'active':''}" onclick="W2.diffIdx=${i};render();">
+            <div style="font-weight:800;">${d.name}</div>
+            <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">${d.desc}</div>
+          </div>`).join("")}
+        </div>
+        <div style="text-align:right;margin-top:10px;">
+          <button class="btn-gold" style="padding:10px 22px;" onclick="startWW2Play()">進入 1933 年歷史現場 ➡️</button>
+        </div>
+      </div></div>`;
+    return;
+  }
+
+  const rCol = W2.stats.risk >= 75 ? "#dc2626" : W2.stats.risk >= 45 ? "#d97706" : "#2563eb";
+  const hudHtml = `
+    <div class="ww2-hud">
+      <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:800;">
+        <span>${WW2_ROLES[W2.roleIdx].icon} ${WW2_ROLES[W2.roleIdx].title}</span>
+        <span>${WW2_DIFFS[W2.diffIdx].name.split("｜")[0]}</span>
+      </div>
+      <div class="ww2-stats">
+        <div class="ww2-stat-box">🚨 暴露風險 <span style="float:right;color:${rCol};">${W2.stats.risk}%</span><div class="bar"><div class="fill" style="width:${W2.stats.risk}%;background:${rCol};"></div></div></div>
+        <div class="ww2-stat-box">🍞 健康口糧 <span style="float:right;color:#15803d;">${W2.stats.health}</span><div class="bar"><div class="fill" style="width:${W2.stats.health}%;background:#16a34a;"></div></div></div>
+        <div class="ww2-stat-box">💶 積蓄物資 <span style="float:right;color:#b45309;">${W2.stats.money}</span><div class="bar"><div class="fill" style="width:${W2.stats.money}%;background:#d97706;"></div></div></div>
+        <div class="ww2-stat-box">🕯️ 希望尊嚴 <span style="float:right;color:#6d28d9;">${W2.stats.hope}</span><div class="bar"><div class="fill" style="width:${W2.stats.hope}%;background:#7c3aed;"></div></div></div>
+      </div>
+      <div style="margin-top:8px;font-size:0.78rem;color:#7f1d1d;"><strong>📜 現行迫害法令：</strong>${W2.decrees.map(x => `<span class="decree-pill">✕ ${x}</span>`).join("")}</div>
+    </div>`;
+
+  const ch = WW2_CHAPTERS[W2.chapIdx];
+
+  if (W2.phase === "pickScene") {
+    root.innerHTML = `<div class="ww2-wrap">${topBar}${hudHtml}
+      <div class="ww2-panel">
+        <span class="tag" style="background:#1e293b;color:#fbbf24;">${ch.era}（${W2.chapIdx+1} / 6）</span>
+        <h2 style="margin:6px 0;">請選擇本階段要面對的歷史處境內容</h2>
+        <div style="background:#fffbeb;border-left:4px solid var(--amber);padding:10px 12px;font-size:0.88rem;margin-bottom:10px;"><strong>時代背景：</strong>${ch.bg}</div>
+        <div class="select-grid">
+          ${ch.scenarios.map((sc, si) => `<div class="sel-card" onclick="ww2PickScenario(${si})">
+            <div style="font-size:0.8rem;color:var(--amber);font-weight:800;">${sc.tag}</div>
+            <h3 style="margin:5px 0;">${sc.title}</h3>
+            <p style="font-size:0.86rem;color:var(--muted);margin:0 0 10px 0;">${sc.preview}</p>
+            <button class="btn-primary btn-sm" style="width:100%;">進入此處境 ➡️</button>
+          </div>`).join("")}
+        </div>
+      </div></div>`;
+    return;
+  }
+
+  if (W2.phase === "actScene") {
+    const sc = ch.scenarios[W2.scenIdx];
+    root.innerHTML = `<div class="ww2-wrap">${topBar}${hudHtml}
+      <div class="ww2-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="tag" style="background:#1e293b;color:#fbbf24;">${ch.era}｜${sc.tag}</span>
+          <button class="btn-sm btn-outline-dark" onclick="ww2Undo()">⏪ 換另一路線</button>
+        </div>
+        <h2 style="margin:6px 0;">${sc.title}</h2>
+        <div style="background:#fff;border:1.5px solid #d4cbbd;border-radius:8px;padding:13px;margin:10px 0;font-weight:700;">${sc.scene}</div>
+        ${sc.choices.map((c, ci) => `<button class="opt-btn" onclick="ww2ChooseAction(${ci})">▸ ${c.text}</button>`).join("")}
+      </div></div>`;
+    return;
+  }
+
+  if (W2.phase === "impactView") {
+    const sc = ch.scenarios[W2.scenIdx];
+    const hasChance = W2.chapIdx < WW2_CHANCES.length;
+    root.innerHTML = `<div class="ww2-wrap">${topBar}${hudHtml}
+      <div class="ww2-panel">
+        <h3 style="margin:0;">${sc.title}｜抉擇後果放大檢視</h3>
+        <div class="impact-board">
+          <p style="margin:0 0 8px 0;">${W2.lastImpact.log}</p>
+          ${renderWW2ImpactTiles(W2.lastImpact.items)}
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn-undo" onclick="ww2Undo()">⏪ 退回重選</button>
+            <button class="btn-gold" onclick="ww2AfterImpact()">${hasChance ? "🎲 觸發戰時機會題目 ➡️" : "🕊️ 迎接 1945 年解放 ➡️"}</button>
+          </div>
+        </div>
+      </div></div>`;
+    return;
+  }
+
+  if (W2.phase === "gameover") {
+    root.innerHTML = `<div class="ww2-wrap">${topBar}${hudHtml}
+      <div class="ww2-panel" style="border-color:var(--red);background:#fef2f2;text-align:center;">
+        <div style="font-size:2.4rem;">🚨</div>
+        <h2 style="color:var(--red);margin:6px 0;">求生失敗：你未能躲過納粹迫害</h2>
+        <p style="font-weight:700;">${W2.failMsg}</p>
+        ${W2.lastImpact ? `<div class="impact-board" style="text-align:left;">${renderWW2ImpactTiles(W2.lastImpact.items)}</div>` : ""}
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn-undo" onclick="ww2Undo()">⏪ 退回上一步重選</button>
+          <button class="btn-primary" onclick="initWW2Setup()">🔄 重新開局</button>
+        </div>
+      </div></div>`;
+    return;
+  }
+
+  if (W2.phase === "finalQuiz") {
+    root.innerHTML = `<div class="ww2-wrap">${topBar}
+      <div class="ww2-panel">
+        <span class="tag" style="background:var(--green);color:#fff;">1945 年 5 月｜成功倖存至盟軍解放！</span>
+        <h2 style="margin:6px 0;">📜 通關步驟 1：大屠殺成因與反猶政策檢核</h2>
+        ${WW2_FINAL_QUIZ.map((q, qi) => `<div style="background:#fff;padding:12px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:8px;">
+          <div style="font-weight:800;margin-bottom:6px;">${q.q}</div>
+          ${q.opts.map((op, oi) => `<label style="display:block;padding:5px;cursor:pointer;font-size:0.9rem;"><input type="radio" name="w2fq_${qi}" value="${oi}"> ${op}</label>`).join("")}
+        </div>`).join("")}
+        ${W2.quizErr ? `<div class="fb fb-err">${W2.quizErr}</div>` : ""}
+        <div style="text-align:right;"><button class="btn-green" onclick="ww2SubmitQuiz()">✅ 核對答案，進入「價值反思」➡️</button></div>
+      </div></div>`;
+    return;
+  }
+
+  if (W2.phase === "reflect") {
+    root.innerHTML = `<div class="ww2-wrap">${topBar}
+      <div class="ww2-panel">
+        <h2 style="margin:0 0 8px 0;">🕯️ 通關步驟 2：對歧視政策與戰爭的價值反思（完成即領 HOYU COINS）</h2>
+        <div style="background:#fff;padding:12px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:10px;font-size:0.9rem;">
+          <strong>1. 政策警示：</strong>納粹由貼標語抵制逐步透過法律剝奪權利，最終演變成滅絕營屠殺。這提醒我們必須警惕仇恨言論與制度化歧視，捍衛人人平等的法治與普世人權。<br>
+          <strong>2. 道德勇氣與和平：</strong>面對不義與戰爭，歷史上的「國際義人」（如辛德勒、何鳳山、杉原千畝）拒絕盲從與冷漠，守住了人性良知。
+        </div>
+        <label><strong>✍️ 請寫下你對「大屠殺迫害政策」或「戰爭與和平」的個人反思（必填，至少 12 字）：</strong></label>
+        <textarea id="w2ReflectTxt" placeholder="例如：我體會到當法律被極權用來剝奪少數族群權利而大眾沉默時，會釀成巨大悲劇；我們應尊重不同種族並珍惜和平……">${W2.note}</textarea>
+        <div style="text-align:right;">
+          <button class="btn-gold" style="font-size:1rem;padding:11px 22px;" onclick="ww2FinishAndClaimCoins()">🪙 提交反思並領取 HOYU COINS！</button>
+        </div>
+      </div></div>`;
+  }
+}
+
+/* ==================== 8. 互動邏輯處理函數 ==================== */
+function startWW2Play() {
+  ww2Stack = [];
+  const d = WW2_DIFFS[W2.diffIdx], r = WW2_ROLES[W2.roleIdx];
+  W2.stats = {
+    risk: clamp(d.base.risk + r.mod.risk), health: clamp(d.base.health + r.mod.health),
+    money: clamp(d.base.money + r.mod.money), hope: clamp(d.base.hope + r.mod.hope)
+  };
+  W2.chapIdx = 0; W2.scenIdx = null; W2.decrees = [WW2_CHAPTERS[0].decree];
+  W2.phase = "pickScene"; SFX.ok(); render();
+}
+
+function ww2PickScenario(si) { ww2SaveSnap(); W2.scenIdx = si; W2.phase = "actScene"; SFX.ok(); render(); }
+
+function ww2ChooseAction(ci) {
+  ww2SaveSnap();
+  const sc = WW2_CHAPTERS[W2.chapIdx].scenarios[W2.scenIdx];
+  const ch = sc.choices[ci];
+  if (ch.instantFail) {
+    const bf = W2.stats.risk; W2.stats.risk = 100;
+    W2.lastImpact = { log: ch.instantFail, items: [{ label: "🚨 暴露風險", bf: bf+"%", af: "100%", diff: 100-bf, suf: "%", inv: true }] };
+    W2.failMsg = ch.instantFail; W2.phase = "gameover"; SFX.err(); render(); return;
+  }
+  const items = ww2ApplyDelta(ch.delta, true);
+  W2.lastImpact = { log: ch.log, items };
+  if (ww2CheckFail(sc.title)) { W2.phase = "gameover"; SFX.err(); }
+  else { W2.phase = "impactView"; (ch.delta.risk >= 25 || ch.delta.health <= -20) ? SFX.err() : SFX.ok(); }
+  render();
+}
+
+function ww2AfterImpact() {
+  if (W2.chapIdx < WW2_CHANCES.length) {
+    SFX.alert();
+    const cp = WW2_CHANCES[W2.chapIdx];
+    const box = document.getElementById("ww2ChanceBox");
+    box.innerHTML = `
+      <span class="tag" style="background:#991b1b;color:#fff;">${cp.ref}</span>
+      <h3 style="margin:8px 0;">🎲 戰時突發機會題目（答對大幅支援，答錯觸發危機！）</h3>
+      <p style="font-weight:800;margin:8px 0;">❓ ${cp.q}</p>
+      ${cp.opts.map((op, oi) => `<button class="opt-btn" onclick="ww2AnsChance(${W2.chapIdx},${oi})">${String.fromCharCode(65+oi)}. ${op}</button>`).join("")}
+    `;
+    document.getElementById("ww2ChanceModal").style.display = "flex";
+  } else {
+    ww2SaveSnap(); W2.phase = "finalQuiz"; SFX.ok(); render();
+  }
+}
+
+function ww2AnsChance(idx, oi) {
+  ww2SaveSnap();
+  const cp = WW2_CHANCES[idx];
+  const ok = oi === cp.ans;
+  const items = ww2ApplyDelta(ok ? cp.win : cp.lose, !ok);
+  ok ? SFX.ok() : SFX.err();
+  const failed = ww2CheckFail(cp.ref);
+  document.getElementById("ww2ChanceBox").innerHTML = `
+    <span class="tag" style="background:${ok?'#15803d':'#b91c1c'};color:#fff;">${ok?'✅ 機遇把握成功':'⚠️ 應對失誤'}</span>
+    <div class="impact-board" style="margin-top:10px;">
+      <p style="margin:0 0 8px 0;font-weight:700;">${ok ? cp.wTxt : cp.lTxt}</p>
+      ${renderWW2ImpactTiles(items)}
+      <div style="display:flex;justify-content:space-between;margin-top:10px;gap:8px;">
+        <button class="btn-undo" onclick="ww2Undo()">⏪ 退回上一步</button>
+        <button class="btn-gold" onclick="ww2CloseChanceNext(${failed})">${failed ? "查看失敗結算 ➡️" : "推進下一歷史年份 ➡️"}</button>
+      </div>
+    </div>`;
+}
+
+function ww2CloseChanceNext(failed) {
+  document.getElementById("ww2ChanceModal").style.display = "none";
+  if (failed) { W2.phase = "gameover"; render(); return; }
+  W2.chapIdx++;
+  const nextD = WW2_CHAPTERS[W2.chapIdx].decree;
+  if (!W2.decrees.includes(nextD)) W2.decrees.push(nextD);
+  W2.scenIdx = null; W2.lastImpact = null; W2.phase = "pickScene"; render();
+}
+
+function ww2SubmitQuiz() {
+  for (let i = 0; i < WW2_FINAL_QUIZ.length; i++) {
+    const sel = document.querySelector(`input[name="w2fq_${i}"]:checked`);
+    if (!sel) { W2.quizErr = "⚠️ 請先回答全部 3 題檢核題！"; SFX.err(); render(); return; }
+    if (parseInt(sel.value, 10) !== WW2_FINAL_QUIZ[i].ans) {
+      W2.quizErr = `❌ 第 ${i+1} 題答案不正確，可按右上角「📂 歷史檔案館」重溫後再試！`; SFX.err(); render(); return;
+    }
+  }
+  W2.quizErr = ""; W2.phase = "reflect"; SFX.ok(); render();
+}
+
+function ww2FinishAndClaimCoins() {
+  const txt = document.getElementById("w2ReflectTxt").value.trim();
+  if (txt.length < 12) { alert("請寫下至少 12 字的個人深刻反思才可結算 HOYU COINS！"); return; }
+  const cleanNote = txt.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\s+/g, " ");
+  const bonus = WW2_DIFFS[W2.diffIdx].scoreBonus;
+  const score = Math.round((100 - W2.stats.risk) + W2.stats.health * 0.5 + W2.stats.hope * 0.5 + bonus);
+  W2.finalScore = score;
+  W2.rewardRes = awardGameCoins("ww2_holocaust", score, { reflection: cleanNote });
+  W2.phase = "rewardSummary";
+  render();
+}
+
+/* ==================== 9. 平台通用與教師後台函數 ==================== */
+function openAdminModal() {
+  document.getElementById("adminPwInput").value = "";
+  document.getElementById("adminAuthErr").style.display = "none";
+  document.getElementById("adminAuthModal").style.display = "flex";
+  setTimeout(() => document.getElementById("adminPwInput").focus(), 60);
+}
+function closeAdminModal() { document.getElementById("adminAuthModal").style.display = "none"; }
+function verifyAdminPw() {
+  const val = document.getElementById("adminPwInput").value;
+  if (computeHash(val) === getActiveAdminHash()) {
+    App.isAdminAuthed = true; closeAdminModal(); App.view = "admin"; SFX.ok(); render();
+  } else {
+    SFX.err();
+    const err = document.getElementById("adminAuthErr");
+    err.textContent = "❌ 密碼不正確，拒絕存取。"; err.style.display = "block";
+    document.getElementById("adminPwInput").value = "";
+  }
+}
+function saveNewAdminPw() {
+  const p1 = document.getElementById("newAdminPw1").value, p2 = document.getElementById("newAdminPw2").value;
+  if (p1.length < 6) { alert("新密碼請至少設定 6 個字元！"); return; }
+  if (p1 !== p2) { alert("兩次輸入不一致！"); return; }
+  localStorage.setItem(ADMIN_HASH_KEY, String(computeHash(p1)));
+  document.getElementById("newAdminPw1").value = ""; document.getElementById("newAdminPw2").value = "";
+  document.getElementById("changeAdminPwModal").style.display = "none";
+  SFX.ok(); alert("✅ 教師密碼已更新！");
+}
+function resetStudentPw(uid) {
+  const np = prompt(`請為帳號「${uid}」設定新密碼：`);
+  if (!np || !np.trim()) return;
+  const users = loadUsers(); users[uid].pass = np.trim(); saveUsers(users);
+  SFX.ok(); alert(`✅ 已重設「${uid}」的密碼！`);
+}
+function handleRegister() {
+  const uid = document.getElementById("auUser").value.trim().toLowerCase();
+  const cls = document.getElementById("auCls").value.trim() || "1A";
+  const no = document.getElementById("auNo").value.trim() || "01";
+  const name = document.getElementById("auName").value.trim();
+  const pass = document.getElementById("auPass").value.trim();
+  if (!uid || !name || !pass) { SFX.err(); App.authMsg = "⚠️ 請填妥帳號、真實姓名及密碼！"; render(); return; }
+  const users = loadUsers();
+  if (users[uid]) { SFX.err(); App.authMsg = "⚠️ 此帳號已被註冊，請直接登入或換另一名稱！"; render(); return; }
+  users[uid] = {
+    cls, no, name, pass, coins: 5, badge: "", gameRecords: {},
+    logs: [{ time: new Date().toLocaleString("zh-HK", { hour12: false }), item: "創建個人帳號迎新獎賞", delta: "+5" }]
+  };
+  saveUsers(users); App.currentUser = uid; App.view = "hub"; App.authMsg = ""; SFX.coin(); render();
+}
+function handleLogin() {
+  const uid = document.getElementById("auUser").value.trim().toLowerCase();
+  const pass = document.getElementById("auPass").value.trim();
+  const users = loadUsers();
+  if (!users[uid] || users[uid].pass !== pass) { SFX.err(); App.authMsg = "❌ 帳號不存在或密碼錯誤！"; render(); return; }
+  App.currentUser = uid; App.view = "hub"; App.authMsg = ""; SFX.ok(); render();
+}
+function pickStoneOpt(idx) {
+  const o = STONE_LEVELS[SG.lvl].opts[idx]; SG.fb = o.msg;
+  if (o.ok) { SG.crisisDone = true; SG.score += 10; SFX.ok(); } else { SG.score = Math.max(10, SG.score - 10); SFX.err(); }
+  render();
+}
+function nextStoneLevel() {
+  const sel = document.querySelector('input[name="st_chk"]:checked');
+  if (!sel) { SG.checkErr = "⚠️ 請先選擇檢核鎖答案！"; SFX.err(); render(); return; }
+  if (parseInt(sel.value, 10) !== STONE_LEVELS[SG.lvl].checkAns) {
+    SG.score = Math.max(10, SG.score - 5); SG.checkErr = "❌ 答案不正確（扣 5 分），請核對筆記再試！"; SFX.err(); render(); return;
+  }
+  SG.score += 10;
+  if (SG.lvl < STONE_LEVELS.length - 1) { SG.lvl++; SG.crisisDone = false; SG.fb = ""; SG.checkErr = ""; SFX.ok(); }
+  else SG.rewardResult = awardGameCoins("stone_age_s1", SG.score);
+  render();
+}
+function redeemItem(rId) {
+  const it = REWARDS_SHOP.find(x => x.id === rId);
+  const users = loadUsers(), u = users[App.currentUser];
+  if (u.coins < it.cost || !confirm(`確定花費 ${it.cost} HOYU COINS 兌換「${it.name}」嗎？`)) return;
+  u.coins -= it.cost;
+  if (it.badge) u.badge = it.badge;
+  const code = "HY-" + Math.floor(100000 + Math.random() * 900000);
+  u.logs.unshift({ time: new Date().toLocaleString("zh-HK", { hour12: false }), item: `兌換【${it.name}】｜核銷碼：${code}`, delta: `-${it.cost}` });
+  saveUsers(users); SFX.coin();
+  alert(`🎉 兌換成功！\n項目：${it.name}\n核銷編號：${code}`);
+  render();
+}
+function adminAdjust(uid, delta) {
+  const users = loadUsers();
+  users[uid].coins = Math.max(0, users[uid].coins + delta);
+  users[uid].logs.unshift({ time: new Date().toLocaleString("zh-HK", { hour12: false }), item: "教師後台手動調整", delta: delta > 0 ? `+${delta}` : `${delta}` });
+  saveUsers(users); SFX.coin(); render();
+}
+function exportTSV() {
+  const users = loadUsers();
+  const rows = [["帳號", "班別", "學號", "姓名", "HOYU_COINS結餘", "石器時代最高分", "二戰求生最高分", "二戰個人反思內容"].join("\t")];
+  Object.entries(users).forEach(([uid, u]) => {
+    rows.push([
+      uid, u.cls, u.no, u.name, u.coins,
+      u.gameRecords?.stone_age_s1?.bestScore || 0,
+      u.gameRecords?.ww2_holocaust?.bestScore || 0,
+      (u.gameRecords?.ww2_holocaust?.reflection || "").replace(/\t/g, " ")
+    ].join("\t"));
+  });
+  const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/tab-separated-values;charset=utf-8;" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "HOYU_History_Hub_Report.tsv"; a.click();
+}
+
+render();
+</script>
+</body>
+</html>
